@@ -1,0 +1,456 @@
+@import "tailwindcss";
+
+/* login animation button */
+
+.btn {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  text-decoration: none;
+  
+  transition: 
+    background-color 0.3s ease, 
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), 
+    color 0.3s ease;
+}
+
+/* When hovering, change text color to white so it contrasts beautifully with the rich gradient underneath */
+.btn:hover {
+  color: #000000 !important;
+}
+
+.btn:active {
+  transform: scale(0.83);
+  font-weight: bold;
+}
+
+/* ==========================================================================
+   LAYER 1: THE ACCENTUATED GLOW (::before)
+   ========================================================================== */
+.btn::before {
+  content: '';
+  position: absolute;
+  
+  /* FIXED: Swapped light cyan/green for rich, deep neon values that stand out on white */
+  background: linear-gradient(
+    45deg,
+    rgb(181, 71, 218),  /* Forest Green */
+    rgb(112, 56, 179),  /* Royal Blue */
+    rgb(194, 0, 194),  /* Deep Magenta */
+    rgb(87, 30, 100),  /* Deep Teal */
+    rgb(40, 130, 166)     /* Deep Crimson Red */
+  );
+  
+  /* FIXED: Made the glow physically thicker (-4px instead of -2px) */
+  top: -4px;
+  left: -4px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  
+  background-size: 600%;
+  border-radius: 14px;
+  z-index: -1;
+  
+  /* FIXED: Reduced blur from 8px to 4px to keep colors sharp, solid, and intensely saturated */
+  filter: blur(4px);
+  
+  animation: glowing 20s linear infinite;
+}
+
+/* ==========================================================================
+   LAYER 2: THE SOLID BACKDROP (::after)
+   ========================================================================== */
+.btn::after {
+  content: '';
+  position: absolute;
+  background-color: #22013d; /* Keeps the classic dark button face when idle */
+  inset: 0;
+  border-radius: 12px;
+  z-index: -1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* When hovering, fade the dark backdrop out completely to reveal the crisp underlying gradient */
+.btn:hover::after {
+  opacity: 0;
+}
+
+@keyframes glowing {
+  0% { background-position: 0 0; }
+  50% { background-position: 400% 0; }
+  100% { background-position: 0 0; }
+}
+
+/* * login animation button ends here */ 
+
+
+
+
+
+
+
+
+
+
+
+/*  NAVBAR CSS start here */
+
+.nav .hover-pill {
+  position: absolute;
+  /* Centered vertically inside the 'py-3' (approx 12px) container padding */
+  top: 12px; 
+  left: 0;
+  /* Height adjusted to cover the stacked icon + text safely */
+  height: 52px; 
+  background: linear-gradient(45deg, rgb(68, 5, 68), rgb(198, 134, 198));
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none; 
+  z-index: 0;
+  
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), 
+              width 360ms cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 220ms ease;
+              
+  will-change: transform, width;
+}
+
+/* --- 🌟 FIX: USE :nth-of-type(x) INSTEAD OF :nth-child(x) --- */
+/* React Router links render as standard <a> anchors. If there are other elements */
+/* inside your nav, :nth-child breaks. :nth-of-type ensures it only counts the links. */
+
+/* Target 1 */
+.nav a:nth-of-type(1):hover ~ .hover-pill {
+  transform: translateX(5px);
+  width: 89px;
+  opacity: 1;
+}
+
+/* Target 2 */
+.nav a:nth-of-type(2):hover ~ .hover-pill {
+  transform: translateX(87px);
+  width: 90px;
+  opacity: 1;
+}
+
+/* Target 3 */
+.nav a:nth-of-type(3):hover ~ .hover-pill {
+  transform: translateX(173px);
+  width: 95px;
+  opacity: 1;
+}
+
+/* Target 4 */
+.nav a:nth-of-type(4):hover ~ .hover-pill {
+  transform: translateX(266px);
+  width: 100px;
+  opacity: 1;
+}
+
+/* Target 5 */
+.nav a:nth-of-type(5):hover ~ .hover-pill {
+  transform: translateX(368px);
+  width: 130px;
+  opacity: 1;
+}
+
+/* Target 6 */
+.nav a:nth-of-type(6):hover ~ .hover-pill {
+  transform: translateX(493px);
+  width: 95px;
+  opacity: 1;
+}
+
+/* Target 7 */
+.nav a:nth-of-type(7):hover ~ .hover-pill {
+  transform: translateX(580px);
+  width: 100px;
+  opacity: 1;
+}
+
+/* Target 8 */
+.nav a:nth-of-type(8):hover ~ .hover-pill {
+  transform: translateX(676px);
+  width: 150px;
+  opacity: 1;
+}
+/* Target 9 */
+.nav a:nth-of-type(9):hover ~ .hover-pill { 
+  transform: translateX(825px);
+   width: 102px;
+    opacity: 1; }
+.nav a:nth-of-type(10):hover ~ .hover-pill { 
+  transform: translateX(922px); 
+  width: 103px; 
+  opacity: 1; 
+}
+
+
+
+/*  NAVBAR CSS ends here */
+
+
+
+
+/* start for text animation paragraph */
+
+@keyframes progressiveReveal {
+  0% {
+    background-size: 0% 100%;
+  }
+  /* Slides open smoothly left-to-right from 0% to 45% */
+  45% {
+    background-size: 100% 100%;
+  }
+  /* Pauses fully visible and readable from 45% to 75% */
+  
+  /* Slides closed smoothly right-to-left from 75% to 100% */
+  100% {
+    background-size: 0% 100%;
+  }
+}
+
+/* paragraph animation ends here */
+
+
+
+
+
+
+
+
+/* --- Symmetrical Dual Conic Border Animation --- */
+
+@keyframes borderSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.conic-spin-card {
+  position: relative !important;
+  overflow: hidden !important; 
+  
+}
+
+/* The Animated Symmetrical Conic Gradient Layer */
+.conic-spin-card::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -50% !important;
+  left: -50% !important;
+  width: 200% !important;
+  height: 200% !important;
+  
+  /* FIXED: Split into a perfectly balanced, symmetrical 2-part gradient.
+    - First color (Fuchsia) peaks at 25% (90 degrees - Top)
+    - Second color (Pink) peaks at 75% (270 degrees - Bottom)
+    - Both are padded by equal transparent gaps so they look identical in length.
+  */
+  background: conic-gradient(
+  from 0deg,
+  /* 1. BLUE (Takes up 100 degrees of space) */
+  #1375ff 0deg,
+  #6e05d7 100deg,
+  
+  /* 2. DISTANCE (A 80-degree empty gap) */
+  transparent 100deg,
+  transparent 180deg,
+  
+  /* 3. PURPLE (Takes up the exact same 100 degrees of space) */
+  #e873f3 180deg,
+  #661df7 280deg,
+  
+  /* 4. DISTANCE (Another 80-degree empty gap to finish the circle) */
+  transparent 280deg,
+  transparent 360deg
+) !important;
+  
+  z-index: 0 !important;
+  animation: borderSpin 6s linear infinite !important; /* Adjust speed here */
+}
+
+/* The Internal Content Shield (Clips the background into a clean 2px frame) */
+.conic-spin-card::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 2px !important;
+  right: 2px !important;
+  bottom: 2px !important;
+  
+  background: rgba(233, 217, 250, 0.9) !important;
+  backdrop-filter: blur(50px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  
+  border-radius: calc(1.5rem - 4px) !important; 
+  z-index: 0 !important;
+}
+
+/* Layer stacking enforcement */
+.conic-spin-card > * {
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+
+
+
+/* para animation app.jsx */
+
+@keyframes unifiedSequence {
+  0% { opacity: 0; }
+  /* Step 1: Arrive forward cleanly */
+  4% { opacity: 1; }
+  /* Step 2: Hold completely visible for reading */
+  65% { opacity: 1; }
+  /* Step 3: Erase backward cleanly */
+  69% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.animate-text-sequence {
+  opacity: 0;
+  /* Running on a unified 6-second global duration block */
+  animation: unifiedSequence 8s ease-in-out infinite;
+}
+
+/* This applies the delays distinctly without causing overlapping loop streams */
+.animate-text-sequence {
+  animation-delay: var(--in);
+}
+
+/* Ends here app.jsx para */
+
+
+/* Hide Scroll bar */
+
+html, body, #root {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar, 
+body::-webkit-scrollbar, 
+#root::-webkit-scrollbar {
+  display: none !important;
+}
+
+[class*="expandableContent"] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+[class*="expandableContent"]::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Hide Scroll bar ends here */
+
+
+
+
+/* doctor cards animation frontend */
+
+/* Custom Animated Conic Gradient Border for Doctor Card */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* 1. Base Setup for the animated border structure */
+.animate-conic-card {
+  position: relative;
+  /* Extra safety to hide the rotating background overflow */
+  overflow: hidden; 
+  background: transparent !important; /* Managed by pseudo-elements */
+}
+
+/* 2. The Moving Conic Gradient Layer */
+.animate-conic-card::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  height: 150%;
+  transform: translate(-50%, -50%);
+  
+  /* FIX 1: Changed "from 0deg" to "from var(--angle)" so the keyframe rotation actually applies */
+  background: conic-gradient(
+    from var(--angle),
+    /* 1. BLUE (Takes up 100 degrees of space) */
+    #055fde 0deg,
+    #9332f5 100deg,
+    
+    /* 2. DISTANCE (A 80-degree empty gap) */
+    transparent 100deg,
+    transparent 180deg,
+    
+    /* 3. PURPLE (Takes up the exact same 100 degrees of space) */
+    #f373ff 180deg,
+    #4414a4 280deg,
+    
+    /* 4. DISTANCE (Another 80-degree empty gap to finish the circle) */
+    transparent 280deg,
+    transparent 360deg
+  ) !important;
+  
+  animation: spinBorder 6s linear infinite;
+  z-index: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* 3. The inner card background mask (Keeps your original background color) */
+.animate-conic-card::after {
+  content: '';
+  position: absolute;
+  
+  /* FIX 2: Decreased inset from 3px to 1.5px to make the border line noticeably thinner */
+  inset: 1.5px; 
+  background: rgba(233, 217, 250, 1);
+  
+  /* FIX 3: Adjusted border-radius calculation to match the new 1.5px thickness perfectly */
+  border-radius: calc(1.5rem - 1.5px); 
+  z-index: 0;
+}
+
+/* 4. Push all actual card contents to sit perfectly above the backgrounds */
+.animate-conic-card > * {
+  position: relative;
+  z-index: 10;
+}
+
+/* 5. HOVER BEHAVIORS: Stops/Hides the gradient, turns on your shadow smoothly */
+.animate-conic-card:hover::before {
+  animation-play-state: paused;
+  opacity: 0; /* Smoothly fades out the conic gradient */
+}
+
+/* Keyframes for the ultra-smooth border rotation loop */
+@keyframes spinBorder {
+  0% {
+    --angle: 0deg;
+  }
+  100% {
+    --angle: 360deg;
+  }
+}
+
+/* doctor cards animation end here frontend*/
+
+
+
+
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
