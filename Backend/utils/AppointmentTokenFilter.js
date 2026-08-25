@@ -1,4 +1,4 @@
-import Appointment from "../models/Appointment.js"; // Adjust the path as needed
+import Appointment from "./models/Appointment.js"; // Adjust the path as needed
 
 export const getNextTokenForSlot = async (doctorId, date, time) => {
   const lastAppointment = await Appointment.findOne({ 
