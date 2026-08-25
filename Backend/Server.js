@@ -19,7 +19,7 @@ const app = express();
 const Port = process.env.PORT || 4000;
 
 const allowedOrigins = [
-  "http://localhost:5173",
+  "medinova-users-rdjv7njdl-mohd-saif.vercel.app",
   "http://localhost:5174"
 ];
 
