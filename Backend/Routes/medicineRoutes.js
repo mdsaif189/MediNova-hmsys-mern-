@@ -1,11 +1,12 @@
 import express from "express";
 import {
   addMedicine,
+  deleteMedicine,
   getAllMedicines,
   getMedicineById,
   updateMedicine,
-  deleteMedicine,
-} from "../controllers/medicineController.js"; // Note the .js extension
+  
+} from "../Controllers/medicineController.js"; // Note the .js extension
 
 const medicineRouter = express.Router();
 
