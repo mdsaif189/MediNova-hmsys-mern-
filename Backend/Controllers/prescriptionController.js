@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Prescription from "../models/prescriptionModel.js";
+import Prescription from "../Models/prescriptionModel.js";
 import { prescriptionQueue } from "../utils/prescriptionQueue.js";
 
 // Email validation regex

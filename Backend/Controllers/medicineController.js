@@ -1,4 +1,4 @@
-import Medicine from "../models/medicineModel.js";
+import Medicine from "../Models/medicineModel.js";
 
 // ADD MEDICINE
 export const addMedicine = async (req, res) => {
