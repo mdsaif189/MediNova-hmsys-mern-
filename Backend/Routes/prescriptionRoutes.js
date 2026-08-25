@@ -1,5 +1,5 @@
 import express from "express";
-import { sendAndSavePrescription } from "../controllers/prescriptionController.js";
+import { sendAndSavePrescription } from "../Controllers/prescriptionController.js";
 
 const router = express.Router();
 
