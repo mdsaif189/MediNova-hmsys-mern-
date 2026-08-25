@@ -11,7 +11,7 @@ import {
   Stethoscope,
   ArrowLeft,
 } from "lucide-react";
-import MediNovaLogo from "./MediNovaLogo";
+import MediNovaLogo from "../Components/MedinovaLogo";
 import { toastStyles as ts } from "../assets/dummyStyles";
 import { toast, Toaster } from "react-hot-toast";
 

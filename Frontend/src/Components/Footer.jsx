@@ -1,5 +1,5 @@
 import React from "react";
-import MediNovaLogo from "./MediNovaLogo";
+import MediNovaLogo from "../Components/MedinovaLogo";
 import { footerStyles as fs } from "../assets/dummyStyles";
 import {
   HeartPulseIcon,

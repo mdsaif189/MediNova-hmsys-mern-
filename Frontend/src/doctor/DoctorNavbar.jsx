@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { navbarStylesDr as ns } from "../assets/dummyStyles";
-import MediNovaLogo from "../Components/MediNovaLogo";
+import MediNovaLogo from "../Components/MedinovaLogo";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useParams, Link, NavLink } from "react-router-dom";
 import {

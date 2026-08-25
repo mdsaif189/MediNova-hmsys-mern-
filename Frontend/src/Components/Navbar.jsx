@@ -9,7 +9,7 @@ import {
   useUser,
 } from "@clerk/clerk-react";
 import { Key, Menu, User, X } from "lucide-react";
-import MediNovaLogo from "./MediNovaLogo";
+import MediNovaLogo from "../Components/MedinovaLogo";
 
 const STORAGE_KEY = "doctorToken_v1";
 
