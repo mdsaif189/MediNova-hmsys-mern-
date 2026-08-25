@@ -1,4 +1,4 @@
-import TokenCounter from "../models/TokenCounter.js";
+import TokenCounter from "../Models/TokenCounter.js";
 
 export const getNextToken = async (doctorId) => {
   const date = new Date()

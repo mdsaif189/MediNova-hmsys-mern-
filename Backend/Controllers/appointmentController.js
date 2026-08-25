@@ -3,7 +3,7 @@ import { getNextTokenForSlot } from "../utils/AppointmentTokenFilter.js";
 import Doctor from "../Models/Doctor.js";
 import dotenv from "dotenv";
 import Stripe from "stripe";
-import { getNextToken } from "../utils/tokenService.js";
+import { getNextToken } from "../utils/TokenService.js";
 import { sendAppointmentConfirmation } from "../utils/Nodemailer.js";
 
 import { getAuth } from "@clerk/express";
