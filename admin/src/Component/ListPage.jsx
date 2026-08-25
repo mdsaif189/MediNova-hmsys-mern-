@@ -91,7 +91,7 @@ function getSortedScheduleDates(scheduleLike) {
 }
 
 export default function ListPage() {
-  const API_BASE = "http://localhost:4000";
+  const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
   const [doctors, setDoctors] = useState([]);
   const [expanded, setExpanded] = useState(null);

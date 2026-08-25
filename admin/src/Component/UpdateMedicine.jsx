@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 // Base API URL
-const API_BASE = "http://localhost:4000/api/medicines";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com/api/medicines";
 
 const hoverSpring = { type: "spring", stiffness: 300, damping: 5 };
 

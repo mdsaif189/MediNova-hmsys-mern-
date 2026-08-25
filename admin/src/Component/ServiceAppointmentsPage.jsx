@@ -18,7 +18,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
 // HELPER FUNCTIONS
 

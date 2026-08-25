@@ -20,8 +20,8 @@ import autoTable from "jspdf-autotable";
 // ==========================================
 // CONSTANTS & API CONFIGURATION
 // ==========================================
-const API_BASE = "http://localhost:4000/api";
-const APPOINTMENT_API = "http://localhost:4000/api/appointments";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com/api";
+const APPOINTMENT_API = "https://medinova-backenddd-j54a.onrender.com/api/appointments";
 const SPRING_TRANSITION = { type: "spring", stiffness: 320, damping: 10 };
 
 const PatientMedicine = () => {
@@ -50,7 +50,7 @@ const PatientMedicine = () => {
 
   // Doctor Details
   const [doctorInfo, setDoctorInfo] = useState({
-    name: "Dr. Mohd Saif, M.D.",
+    name: "Dr. Medinova, M.D.",
     specialization: "Senior Consultant & Full Stack Health Informatics",
     address: "123 Health Avenue, Medical District, Prayagraj",
     timings: "Mon - Sat: 09:00 AM - 05:00 PM",

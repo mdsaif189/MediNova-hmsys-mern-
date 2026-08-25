@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
 export default function VerifyPaymentPage() {
   const location = useLocation();

@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 // --- API Helper ---
-const API_BASE = "http://localhost:4000/api";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com/api";
 
 
 const saveMedicineToBackend = async (formData) => {

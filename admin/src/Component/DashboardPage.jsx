@@ -15,7 +15,7 @@ import "animate.css";
 
 
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 const PATIENT_COUNT_API = `${API_BASE}/api/appointments/patients/count`;
 
 // HELPER FUNCTION

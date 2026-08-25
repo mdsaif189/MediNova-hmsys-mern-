@@ -16,7 +16,7 @@ const styles = {
     "p-3 rounded-full border-1 border-fuchsia-600 bg-fuchsia-200 placeholder:text-zinc-700 shadow-sm w-full focus:outline-none focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-800 transition-all hover:bg-fuchsia-300 hover:scale-[1.03] transition-transform duration-300 ease-in-out cursor-pointer",
 };
 
-const API_BASE = "http://localhost:4000/api";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com/api";
 
 export default function MedicineInventoryPage() {
   const [medicines, setMedicines] = useState([]);

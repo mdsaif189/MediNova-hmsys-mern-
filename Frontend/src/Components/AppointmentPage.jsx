@@ -26,7 +26,7 @@ import { div } from "motion/react-client";
 
 const MotionHeartPulse = motion(HeartPulseIcon);
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 const API = axios.create({ baseURL: API_BASE });
 
 // --- OPTIMIZED STATIC DICTIONARIES ---

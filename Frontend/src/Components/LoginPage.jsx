@@ -18,7 +18,7 @@ import { toast, Toaster } from "react-hot-toast";
 const STORAGE_KEY = "doctorToken_v1";
 
 export default function LoginPage() {
-  const API_BASE = "http://localhost:4000";
+  const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);

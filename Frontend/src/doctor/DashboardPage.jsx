@@ -32,7 +32,7 @@ import {
 } from "recharts";
 import { dashboardStyles as ds } from "../assets/dummyStyles";
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
 function parseDateTime(date, time) {
   return new Date(`${date}T${time}:00`);

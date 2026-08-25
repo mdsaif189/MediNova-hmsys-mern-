@@ -129,7 +129,7 @@ const ServiceCard = ({ service }) => {
 };
 
 export default function ServicePage() {
-  const API_BASE = "http://localhost:4000";
+  const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

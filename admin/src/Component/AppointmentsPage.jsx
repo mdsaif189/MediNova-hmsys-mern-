@@ -6,7 +6,7 @@ import {
 } from "../assets/dummyStyles";
 import { BadgeIndianRupee, Calendar, Loader, Search } from "lucide-react";
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
 // Helper function
 function formatDateISO(iso) {

@@ -28,7 +28,7 @@ import { doctorDetailStyles as ds } from "../assets/dummyStyles";
 
 const MotionHeartPulse = motion(HeartPulseIcon);
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = "https://medinova-backenddd-j54a.onrender.com";
 
 function getScheduleDates(schedule) {
   if (!schedule) return [];
