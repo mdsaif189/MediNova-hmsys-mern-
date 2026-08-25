@@ -10,7 +10,8 @@ import {
   updateService,
 } from "../Controllers/serviceController.js";
 
-const upload = multer({ dest: "/temp" });
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
 
 const serviceRouter = express.Router();
 
