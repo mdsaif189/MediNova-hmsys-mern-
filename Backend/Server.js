@@ -11,7 +11,7 @@ import serviceRouter from "./Routes/serviceRouter.js";
 import appointmentRouter from "./Routes/appointmentRouter.js";
 import serviceAppointmentRouter from "./Routes/serviceAppointmentRouter.js";
 import medicineRouter from "./Routes/medicineRoutes.js";
-import prescriptionRouter from "./routes/prescriptionRoutes.js"; // <-- Added new prescription router
+import prescriptionRouter from "./Routes/prescriptionRoutes.js"; // <-- Added new prescription router
 
 const app = express();
 
