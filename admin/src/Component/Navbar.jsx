@@ -8,7 +8,7 @@ import React, {
 import { navbarStyles as ns } from "../assets/dummyStyles";
 import { motion } from "framer-motion";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import MediNovaLogo from "./MedinovaLogo";
+import MediNovaLogo from "../Component/MedinovaLogo";
 import {
   Calendar,
   Calendar1,
