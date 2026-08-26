@@ -102,7 +102,7 @@ export default function Hero({ role = "admin", UserName = "Doctor" }) {
                 <h1 className="text-2xl md:text-3xl font-extrabold mb-1">
                   {isDoctor ? (
                     <span className="bg-gradient-to-r from-fuchsia-900 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-                      {`Welcome Dr. ${userName}`}
+                      {`Welcome Dr. ${UserName}`}
                     </span>
                   ) : (
                     <p className="text-2xl md:text-3xl font-extrabold leading-relaxed tracking-wide m-0 p-0">

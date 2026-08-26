@@ -282,7 +282,7 @@
   right: 2px !important;
   bottom: 2px !important;
   
-  background: rgba(233, 217, 250, 0.9) !important;
+  background: rgba(233, 217, 250, 1) !important;
   backdrop-filter: blur(50px) !important;
   -webkit-backdrop-filter: blur(22px) !important;
   

@@ -20,7 +20,7 @@ const Port = process.env.PORT || 4000;
 
 const allowedOrigins = [
   "https://medinova-users.vercel.app",
-  "http://localhost:5174"
+  "https://medinova-admin-tau.vercel.app"
 ];
 
 // --- 1. Production Security & Performance Middleware ---
