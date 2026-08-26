@@ -15,11 +15,11 @@ import ServiceAppointments from "./Pages/ServiceAppointments";
 import { AnimatePresence } from "framer-motion";
 
 // Import your custom PageTransition component (adjust path if needed)
-import PageTransition from "./component/PageTransition";
+import PageTransition from "./Component/PageTransition";
 import AddMedicinePage from "./Component/AddMedicinePage";
 import Medicine from "./Pages/Medicine";
 import MedicineList from "./Pages/MedicineList";
-import UpdateMedPage from "./pages/UpdateMedPage";
+import UpdateMedPage from "./Pages/UpdateMedPage";
 
 function RequireAuth({ children }) {
   const { isLoaded, isSignedIn } = useUser();
