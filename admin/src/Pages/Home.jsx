@@ -1,6 +1,6 @@
 import React from "react";
 import Navbar from "../Component/Navbar";
-import DashboardPage from "../Component/DashBoardPage";
+import DashboardPage from "../Component/DashboardPage";
 
 export default function Home() {
   return (
