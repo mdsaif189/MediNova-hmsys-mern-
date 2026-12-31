@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import nodemailer from "nodemailer";
 import Prescription from "../Models/prescriptionModel.js";
 import { prescriptionQueue } from "../utils/prescriptionQueue.js";
 
@@ -19,6 +20,41 @@ function normalizePdfData(body = {}) {
   if (!trimmed) return "";
   if (trimmed.includes("base64,")) return trimmed;
   return `data:application/pdf;base64,${trimmed}`;
+}
+
+const fallbackTransporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST || "smtp.gmail.com",
+  port: Number(process.env.SMTP_PORT) || 587,
+  secure: Number(process.env.SMTP_PORT) === 465,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+  connectionTimeout: 10000,
+  socketTimeout: 15000,
+});
+
+async function sendDirectFallbackEmail({ email, name, pdfData }) {
+  const base64Content = pdfData.includes(";base64,")
+    ? pdfData.split(";base64,").pop()
+    : pdfData.split("base64,").pop();
+
+  const pdfBuffer = Buffer.from(base64Content, "base64");
+  const safeName = (name || "Patient").replace(/[^a-zA-Z0-9_-]/g, "_");
+
+  await fallbackTransporter.sendMail({
+    from: `"Medinova Healthcare Suite" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: "Your Official Medical Prescription - Medinova Clinic",
+    html: `<p>Hello ${name || "Valued Patient"}, your official prescription PDF is attached.</p>`,
+    attachments: [
+      {
+        filename: `Prescription_${safeName}.pdf`,
+        content: pdfBuffer,
+        contentType: "application/pdf",
+      },
+    ],
+  });
 }
 
 export const sendAndSavePrescription = async (req, res) => {
@@ -125,14 +161,40 @@ export const sendAndSavePrescription = async (req, res) => {
         },
       });
     } catch (queueError) {
-      console.error("Prescription Queue Error:", queueError);
-      return res.status(502).json({
-        success: false,
-        message:
-          "Prescription saved, but email queue timed out/failed. Check Redis & worker.",
-        data: { prescriptionId: newPrescription._id },
-        error: queueError.message,
-      });
+      console.error("Prescription Queue Error -> Trying SMTP fallback:", queueError?.message || queueError);
+
+      try {
+        await withTimeout(
+          sendDirectFallbackEmail({
+            email: normalizedEmail,
+            name: patientName,
+            pdfData,
+          }),
+          12000,
+          "DIRECT_MAIL_FALLBACK"
+        );
+
+        return res.status(200).json({
+          success: true,
+          message:
+            "Prescription saved and emailed directly (Redis fallback).",
+          data: {
+            prescriptionId: newPrescription._id,
+            queued: false,
+            fallback: true,
+            createdAt: newPrescription.createdAt,
+          },
+        });
+      } catch (mailError) {
+        console.error("Fallback Mail Error:", mailError);
+        return res.status(502).json({
+          success: false,
+          message:
+            "Prescription saved, but both Redis queue and direct email failed.",
+          data: { prescriptionId: newPrescription._id },
+          error: `${queueError.message} | ${mailError.message}`,
+        });
+      }
     }
   } catch (error) {
     console.error("Prescription Controller Error:", error);
