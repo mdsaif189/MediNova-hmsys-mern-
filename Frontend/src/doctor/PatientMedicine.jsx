@@ -506,14 +506,24 @@ const PatientMedicine = () => {
         lineColor: [221, 214, 254],
         lineWidth: 0.25,
       },
-      columnStyles: { // FIX: rebalanced widths to avoid 4 units overflow warnings
+      // columnStyles: { // FIX: rebalanced widths to avoid 4 units overflow warnings
+      //   0: { cellWidth: 8, halign: "center", fontStyle: "bold", textColor: [109, 40, 217] },
+      //   1: { cellWidth: 46, fontStyle: "bold", textColor: [67, 56, 202] },
+      //   2: { cellWidth: 38, fontStyle: "bold", textColor: [30, 41, 59] },
+      //   3: { cellWidth: 30, halign: "center", fontStyle: "bold", textColor: [100, 100, 100] },
+      //   4: { cellWidth: 34, halign: "center" },
+      //   5: { cellWidth: 28, halign: "center", fontStyle: "bold", textColor: [71, 85, 105] },
+      // },
+
+      columnStyles: {
         0: { cellWidth: 8, halign: "center", fontStyle: "bold", textColor: [109, 40, 217] },
-        1: { cellWidth: 46, fontStyle: "bold", textColor: [67, 56, 202] },
+        1: { cellWidth: 44, fontStyle: "bold", textColor: [67, 56, 202] },
         2: { cellWidth: 38, fontStyle: "bold", textColor: [30, 41, 59] },
         3: { cellWidth: 30, halign: "center", fontStyle: "bold", textColor: [100, 100, 100] },
         4: { cellWidth: 34, halign: "center" },
-        5: { cellWidth: 28, halign: "center", fontStyle: "bold", textColor: [71, 85, 105] },
+        5: { cellWidth: 26, halign: "center", fontStyle: "bold", textColor: [71, 85, 105] },
       },
+      
       didDrawCell: (data) => {
         if (data.section === "body" && data.column.index === 4) {
           const cellText = data.cell.text.join("\n");
