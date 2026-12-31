@@ -515,12 +515,14 @@ const PatientMedicine = () => {
       //   5: { cellWidth: 28, halign: "center", fontStyle: "bold", textColor: [71, 85, 105] },
       // },
 
+     tableWidth: pageWidth - margin * 2, // 186mm exact
+      margin: { left: margin, right: margin },
       columnStyles: {
         0: { cellWidth: 8, halign: "center", fontStyle: "bold", textColor: [109, 40, 217] },
-        1: { cellWidth: 44, fontStyle: "bold", textColor: [67, 56, 202] },
-        2: { cellWidth: 38, fontStyle: "bold", textColor: [30, 41, 59] },
-        3: { cellWidth: 30, halign: "center", fontStyle: "bold", textColor: [100, 100, 100] },
-        4: { cellWidth: 34, halign: "center" },
+        1: { cellWidth: 42, fontStyle: "bold", textColor: [67, 56, 202] },
+        2: { cellWidth: 36, fontStyle: "bold", textColor: [30, 41, 59] },
+        3: { cellWidth: 28, halign: "center", fontStyle: "bold", textColor: [100, 100, 100] },
+        4: { cellWidth: 36, halign: "center" },
         5: { cellWidth: 26, halign: "center", fontStyle: "bold", textColor: [71, 85, 105] },
       },
       
