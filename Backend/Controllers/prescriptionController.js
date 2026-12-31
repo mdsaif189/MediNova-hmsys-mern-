@@ -2,8 +2,15 @@ import mongoose from "mongoose";
 import Prescription from "../Models/prescriptionModel.js";
 import { prescriptionQueue } from "../utils/prescriptionQueue.js";
 
-// Email validation regex
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const withTimeout = (promise, ms, label) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label}_TIMEOUT_${ms}MS`)), ms)
+    ),
+  ]);
 
 function normalizePdfData(body = {}) {
   const raw = body.pdfData ?? body.pdfBase64 ?? body.pdf ?? "";
@@ -17,9 +24,9 @@ function normalizePdfData(body = {}) {
 export const sendAndSavePrescription = async (req, res) => {
   try {
     const { email, name, phone, medicines, frequency, doctorId } = req.body || {};
-    const normalizedEmail = typeof email === "string" ? email.toLowerCase().trim() : "";
+    const normalizedEmail =
+      typeof email === "string" ? email.toLowerCase().trim() : "";
 
-    // 1. Strict Input & Payload Validation
     if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
       return res.status(400).json({
         success: false,
@@ -35,7 +42,9 @@ export const sendAndSavePrescription = async (req, res) => {
     }
 
     const pdfData = normalizePdfData(req.body);
-    const base64Part = pdfData.includes("base64,") ? pdfData.split("base64,")[1] : "";
+    const base64Part = pdfData.includes("base64,")
+      ? pdfData.split("base64,")[1]
+      : "";
     if (!base64Part || base64Part.length < 32) {
       return res.status(400).json({
         success: false,
@@ -43,50 +52,72 @@ export const sendAndSavePrescription = async (req, res) => {
       });
     }
 
-    // 2. Save prescription record in MongoDB
-    const newPrescription = await Prescription.create({
-      patientName: typeof name === "string" && name.trim() ? name.trim() : "Walk-in Patient",
-      patientEmail: normalizedEmail,
-      patientPhone: typeof phone === "string" ? phone.trim() : "",
-      doctorId: doctorId && mongoose.Types.ObjectId.isValid(doctorId) ? doctorId : null,
-      medicines: medicines.map((m) => ({
-        medicineId: m?._id && mongoose.Types.ObjectId.isValid(m._id) ? m._id : null,
+    const normalizedMedicines = medicines.map((m) => {
+      const rawId = m?._id || m?.medicineId || m?.id;
+      return {
+        medicineId:
+          rawId && mongoose.Types.ObjectId.isValid(rawId) ? rawId : null,
         medicineName:
           m?.displayName || m?.medicineName || m?.name || "Unknown Medicine",
         formula: m?.formula || "",
         dosage: m?.customDosage || m?.dosage || "",
+        frequencyFormat: m?.frequencyFormat || "1-0-1",
+        durationDays: m?.durationDays || "15",
         timing: m?.timing || "",
-      })),
-      frequency: typeof frequency === "string" ? frequency.trim() : "",
+        note: m?.note || m?.medicineNote || "",
+      };
     });
 
-    // 3. Queue background email job via BullMQ
+    const patientName =
+      typeof name === "string" && name.trim() ? name.trim() : "Walk-in Patient";
+    const patientPhone = typeof phone === "string" ? phone.trim() : "";
+    const cleanFrequency =
+      typeof frequency === "string" ? frequency.trim() : "";
+
+    const newPrescription = await withTimeout(
+      Prescription.create({
+        patientName,
+        patientEmail: normalizedEmail,
+        patientPhone,
+        doctorId:
+          doctorId && mongoose.Types.ObjectId.isValid(doctorId)
+            ? doctorId
+            : null,
+        medicines: normalizedMedicines,
+        frequency: cleanFrequency,
+      }),
+      10000,
+      "MONGO_CREATE"
+    );
+
     try {
-      const job = await prescriptionQueue.add(
-        "send-prescription-email",
-        {
-          prescriptionId: String(newPrescription._id),
-          email: normalizedEmail,
-          name: typeof name === "string" && name.trim() ? name.trim() : "Valued Patient",
-          phone: typeof phone === "string" ? phone.trim() : "",
-          medicines,
-          frequency: typeof frequency === "string" ? frequency.trim() : "",
-          pdfData,
-        },
-        {
-          attempts: 3,
-          backoff: {
-            type: "exponential",
-            delay: 2000,
+      const job = await withTimeout(
+        prescriptionQueue.add(
+          "send-prescription-email",
+          {
+            prescriptionId: String(newPrescription._id),
+            email: normalizedEmail,
+            name: patientName,
+            phone: patientPhone,
+            medicines: normalizedMedicines,
+            frequency: cleanFrequency,
+            pdfData,
           },
-          removeOnComplete: true,
-          removeOnFail: { count: 500 },
-        }
+          {
+            attempts: 3,
+            backoff: { type: "exponential", delay: 2000 },
+            removeOnComplete: true,
+            removeOnFail: { count: 500 },
+          }
+        ),
+        8000,
+        "REDIS_QUEUE_ADD"
       );
 
       return res.status(200).json({
         success: true,
-        message: "Prescription saved and queued for background email delivery successfully!",
+        message:
+          "Prescription saved and queued for background email delivery successfully!",
         data: {
           prescriptionId: newPrescription._id,
           jobId: job?.id ?? null,
@@ -97,10 +128,9 @@ export const sendAndSavePrescription = async (req, res) => {
       console.error("Prescription Queue Error:", queueError);
       return res.status(502).json({
         success: false,
-        message: "Prescription saved, but email queue failed. Check Redis and worker service.",
-        data: {
-          prescriptionId: newPrescription._id,
-        },
+        message:
+          "Prescription saved, but email queue timed out/failed. Check Redis & worker.",
+        data: { prescriptionId: newPrescription._id },
         error: queueError.message,
       });
     }
