@@ -631,68 +631,153 @@ const PatientMedicine = () => {
     }
   };
 
+
   const handleSendEmail = async () => {
-    if (sending) return; // FIX: guard against double-click
-    if (!patientEmail.trim()) {
-      showToast("error", "Please provide a patient email address.");
-      return;
-    }
-    if (selectedMedicines.length === 0) {
-      showToast("error", "Prescription cart is empty.");
-      return;
-    }
+  if (sending) return; // FIX: guard against double-click
+  if (!patientEmail.trim()) {
+    showToast("error", "Please provide a patient email address.");
+    return;
+  }
+  if (selectedMedicines.length === 0) {
+    showToast("error", "Prescription cart is empty.");
+    return;
+  }
 
-    setSending(true);
+  setSending(true);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+  try {
+    const doc = buildPDF(selectedMedicines);
+    const pdfBase64 = doc.output("datauristring");
+    const token =
+      localStorage.getItem("token") || localStorage.getItem("doctorToken");
+
+    const formattedMedicines = selectedMedicines.map((med) => ({ // FIX: normalized payload for backend
+      medicineId: med._id || med.id,
+      name: med.displayName || med.medicineName || med.name,
+      formula: med.formula || "N/A",
+      dosage: med.customDosage || med.dosage || "",
+      frequencyFormat: med.frequencyFormat || "1-0-1",
+      durationDays: med.durationDays || "15",
+      timing: med.timing || "After Meal",
+      note: med.medicineNote || "",
+    }));
+
+    const response = await fetch(`${API_BASE}/prescriptions/send`, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}), // FIX: send auth token if present
+      },
+      body: JSON.stringify({
+        doctorId,
+        email: patientEmail.trim(),
+        name: patientName.trim(),
+        phone: patientPhone.trim(),
+        medicines: formattedMedicines,
+        frequency: globalFrequency,
+        pdfData: pdfBase64,
+      }),
+    });
+
+    const rawText = await response.text();
+    let result = {};
     try {
-      const doc = buildPDF(selectedMedicines);
-      const pdfBase64 = doc.output("datauristring");
-      const token =
-        localStorage.getItem("token") || localStorage.getItem("doctorToken");
+      result = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      result = { success: false, message: rawText || `HTTP ${response.status}` };
+    }
 
-      const formattedMedicines = selectedMedicines.map((med) => ({ // FIX: normalized payload for backend
-        medicineId: med._id || med.id,
-        name: med.displayName || med.medicineName || med.name,
-        formula: med.formula || "N/A",
-        dosage: med.customDosage || med.dosage || "",
-        frequencyFormat: med.frequencyFormat || "1-0-1",
-        durationDays: med.durationDays || "15",
-        timing: med.timing || "After Meal",
-        note: med.medicineNote || "",
-      }));
-
-      const response = await fetch(`${API_BASE}/prescriptions/send`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}), // FIX: send auth token if present
-        },
-        body: JSON.stringify({
-          doctorId,
-          email: patientEmail.trim(),
-          name: patientName.trim(),
-          phone: patientPhone.trim(),
-          medicines: formattedMedicines,
-          frequency: globalFrequency,
-          pdfData: pdfBase64,
-        }),
-      });
-
-      const result = await response.json();
-      if (response.ok && result.success) {
-        showToast("success", "Prescription sent to patient email & portal!");
-      } else {
-        showToast(
-          "error",
-          result.message || "Failed to transmit prescription.",
-        );
-      }
-    } catch (error) {
+    if (response.ok && result.success) {
+      showToast("success", "Prescription sent to patient email & portal!");
+    } else {
+      console.error("Send failed:", response.status, result);
+      showToast(
+        "error",
+        result.message || `Failed to transmit prescription (${response.status}).`,
+      );
+    }
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      showToast("error", "Request timed out. Server is taking too long.");
+    } else {
       console.error("Email send error:", error);
       showToast("error", "Server communication error.");
-    } finally {
-      setSending(false);
     }
-  };
+  } finally {
+    clearTimeout(timeoutId);
+    setSending(false);
+  }
+};
+
+
+
+  
+
+  // const handleSendEmail = async () => {
+  //   if (sending) return; // FIX: guard against double-click
+  //   if (!patientEmail.trim()) {
+  //     showToast("error", "Please provide a patient email address.");
+  //     return;
+  //   }
+  //   if (selectedMedicines.length === 0) {
+  //     showToast("error", "Prescription cart is empty.");
+  //     return;
+  //   }
+
+  //   setSending(true);
+  //   try {
+  //     const doc = buildPDF(selectedMedicines);
+  //     const pdfBase64 = doc.output("datauristring");
+  //     const token =
+  //       localStorage.getItem("token") || localStorage.getItem("doctorToken");
+
+  //     const formattedMedicines = selectedMedicines.map((med) => ({ // FIX: normalized payload for backend
+  //       medicineId: med._id || med.id,
+  //       name: med.displayName || med.medicineName || med.name,
+  //       formula: med.formula || "N/A",
+  //       dosage: med.customDosage || med.dosage || "",
+  //       frequencyFormat: med.frequencyFormat || "1-0-1",
+  //       durationDays: med.durationDays || "15",
+  //       timing: med.timing || "After Meal",
+  //       note: med.medicineNote || "",
+  //     }));
+
+  //     const response = await fetch(`${API_BASE}/prescriptions/send`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         ...(token ? { Authorization: `Bearer ${token}` } : {}), // FIX: send auth token if present
+  //       },
+  //       body: JSON.stringify({
+  //         doctorId,
+  //         email: patientEmail.trim(),
+  //         name: patientName.trim(),
+  //         phone: patientPhone.trim(),
+  //         medicines: formattedMedicines,
+  //         frequency: globalFrequency,
+  //         pdfData: pdfBase64,
+  //       }),
+  //     });
+
+  //     const result = await response.json();
+  //     if (response.ok && result.success) {
+  //       showToast("success", "Prescription sent to patient email & portal!");
+  //     } else {
+  //       showToast(
+  //         "error",
+  //         result.message || "Failed to transmit prescription.",
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Email send error:", error);
+  //     showToast("error", "Server communication error.");
+  //   } finally {
+  //     setSending(false);
+  //   }
+  // };
 
   // ==========================================
   // RENDER COMPONENT
