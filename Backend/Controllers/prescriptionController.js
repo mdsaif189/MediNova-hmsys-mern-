@@ -5,6 +5,16 @@ import { prescriptionQueue } from "../utils/prescriptionQueue.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const EMAIL_USER = (process.env.EMAIL_USER || "").trim();
+const EMAIL_PASS = (process.env.EMAIL_PASS || "").replace(/\s+/g, "");
+const RESEND_API_KEY = (process.env.RESEND_API_KEY || "").trim();
+const MAIL_FROM = (
+  process.env.MAIL_FROM ||
+  (EMAIL_USER
+    ? `Medinova Healthcare Suite <${EMAIL_USER}>`
+    : "Medinova Healthcare Suite <onboarding@resend.dev>")
+).trim();
+
 const withTimeout = (promise, ms, label) =>
   Promise.race([
     promise,
@@ -23,38 +33,94 @@ function normalizePdfData(body = {}) {
 }
 
 const fallbackTransporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
+  host: (process.env.SMTP_HOST || "smtp.gmail.com").trim(),
   port: Number(process.env.SMTP_PORT) || 587,
   secure: Number(process.env.SMTP_PORT) === 465,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-  connectionTimeout: 10000,
-  socketTimeout: 15000,
+  auth:
+    EMAIL_USER && EMAIL_PASS
+      ? { user: EMAIL_USER, pass: EMAIL_PASS }
+      : undefined,
+  connectionTimeout: 8000,
+  greetingTimeout: 8000,
+  socketTimeout: 12000,
 });
 
-async function sendDirectFallbackEmail({ email, name, pdfData }) {
+async function sendViaResend({ to, subject, html, filename, pdfBuffer }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: MAIL_FROM,
+        to: [to],
+        subject,
+        html,
+        attachments: [
+          {
+            filename,
+            content: pdfBuffer.toString("base64"),
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Resend ${res.status}: ${errText}`);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function deliverPrescriptionEmail({ email, name, pdfData }) {
   const base64Content = pdfData.includes(";base64,")
     ? pdfData.split(";base64,").pop()
     : pdfData.split("base64,").pop();
 
   const pdfBuffer = Buffer.from(base64Content, "base64");
   const safeName = (name || "Patient").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const filename = `Prescription_${safeName}.pdf`;
+  const subject = "Your Official Medical Prescription - Medinova Clinic";
+  const html = `<p>Hello ${name || "Valued Patient"}, your official prescription PDF is attached.</p>`;
 
-  await fallbackTransporter.sendMail({
-    from: `"Medinova Healthcare Suite" <${process.env.EMAIL_USER}>`,
-    to: email,
-    subject: "Your Official Medical Prescription - Medinova Clinic",
-    html: `<p>Hello ${name || "Valued Patient"}, your official prescription PDF is attached.</p>`,
-    attachments: [
-      {
-        filename: `Prescription_${safeName}.pdf`,
-        content: pdfBuffer,
-        contentType: "application/pdf",
-      },
-    ],
-  });
+  // 1. Fast path: Resend HTTPS API (bypasses Render SMTP blocks)
+  if (RESEND_API_KEY) {
+    await sendViaResend({ to: email, subject, html, filename, pdfBuffer });
+    console.log("[Prescription mail sent via Resend]:", email);
+    return;
+  }
+
+  // 2. Fallback: SMTP (only if RESEND_API_KEY is not set)
+  if (!EMAIL_USER || !EMAIL_PASS) {
+    throw new Error("Missing RESEND_API_KEY and EMAIL_USER/EMAIL_PASS.");
+  }
+
+  await withTimeout(
+    fallbackTransporter.sendMail({
+      from: `"Medinova Healthcare Suite" <${EMAIL_USER}>`,
+      to: email,
+      subject,
+      html,
+      attachments: [
+        {
+          filename,
+          content: pdfBuffer,
+          contentType: "application/pdf",
+        },
+      ],
+    }),
+    10000,
+    "SMTP_FALLBACK"
+  );
+  console.log("[Prescription mail sent via SMTP]:", email);
 }
 
 export const sendAndSavePrescription = async (req, res) => {
@@ -110,6 +176,7 @@ export const sendAndSavePrescription = async (req, res) => {
     const cleanFrequency =
       typeof frequency === "string" ? frequency.trim() : "";
 
+    // DB write stays fast and bounded
     const newPrescription = await withTimeout(
       Prescription.create({
         patientName,
@@ -122,7 +189,7 @@ export const sendAndSavePrescription = async (req, res) => {
         medicines: normalizedMedicines,
         frequency: cleanFrequency,
       }),
-      10000,
+      8000,
       "MONGO_CREATE"
     );
 
@@ -136,49 +203,59 @@ export const sendAndSavePrescription = async (req, res) => {
       pdfData,
     };
 
-    // Fire-and-forget queue + fallback so HTTP request never hangs for 20s+
-    prescriptionQueue
-      .add("send-prescription-email", jobPayload, {
-        attempts: 2,
-        backoff: { type: "exponential", delay: 2000 },
-        removeOnComplete: true,
-        removeOnFail: { count: 200 },
-      })
-      .catch(async (queueError) => {
-        console.error(
-          "[Queue failed -> Direct fallback]:",
-          queueError?.message || queueError
-        );
-
-        try {
-          await withTimeout(
-            sendDirectFallbackEmail({
-              email: normalizedEmail,
-              name: patientName,
-              pdfData,
-            }),
-            12000,
-            "DIRECT_MAIL_FALLBACK"
-          );
-          console.log("[Fallback mail sent]:", normalizedEmail);
-        } catch (mailError) {
-          console.error(
-            "[Fallback mail failed]:",
-            mailError?.message || mailError
-          );
-        }
-      });
-
-    return res.status(202).json({
+    // Instant 202 response so button never feels stuck
+    res.status(202).json({
       success: true,
-      message: "Prescription saved. Email is being sent in the background.",
+      message: "Prescription saved. Email is being delivered immediately.",
       data: {
         prescriptionId: newPrescription._id,
-        queued: true,
         createdAt: newPrescription.createdAt,
       },
     });
+
+    // Background delivery: Resend first (if configured), else queue -> fallback
+    setImmediate(async () => {
+      try {
+        if (RESEND_API_KEY) {
+          await deliverPrescriptionEmail({
+            email: normalizedEmail,
+            name: patientName,
+            pdfData,
+          });
+          return;
+        }
+
+        await withTimeout(
+          prescriptionQueue.add("send-prescription-email", jobPayload, {
+            attempts: 2,
+            backoff: { type: "exponential", delay: 1500 },
+            removeOnComplete: true,
+            removeOnFail: { count: 200 },
+          }),
+          5000,
+          "REDIS_QUEUE_ADD"
+        );
+      } catch (primaryErr) {
+        console.error(
+          "[Primary delivery failed -> Fallback]:",
+          primaryErr?.message || primaryErr
+        );
+        try {
+          await deliverPrescriptionEmail({
+            email: normalizedEmail,
+            name: patientName,
+            pdfData,
+          });
+        } catch (fallbackErr) {
+          console.error(
+            "[Final mail delivery failed]:",
+            fallbackErr?.message || fallbackErr
+          );
+        }
+      }
+    });
   } catch (error) {
+    if (res.headersSent) return;
     console.error("Prescription Controller Error:", error);
     return res.status(500).json({
       success: false,
@@ -187,7 +264,6 @@ export const sendAndSavePrescription = async (req, res) => {
     });
   }
 };
-
 
 
 
