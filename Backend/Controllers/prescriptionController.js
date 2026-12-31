@@ -126,76 +126,58 @@ export const sendAndSavePrescription = async (req, res) => {
       "MONGO_CREATE"
     );
 
-    try {
-      const job = await withTimeout(
-        prescriptionQueue.add(
-          "send-prescription-email",
-          {
-            prescriptionId: String(newPrescription._id),
-            email: normalizedEmail,
-            name: patientName,
-            phone: patientPhone,
-            medicines: normalizedMedicines,
-            frequency: cleanFrequency,
-            pdfData,
-          },
-          {
-            attempts: 3,
-            backoff: { type: "exponential", delay: 2000 },
-            removeOnComplete: true,
-            removeOnFail: { count: 500 },
-          }
-        ),
-        8000,
-        "REDIS_QUEUE_ADD"
-      );
+    const jobPayload = {
+      prescriptionId: String(newPrescription._id),
+      email: normalizedEmail,
+      name: patientName,
+      phone: patientPhone,
+      medicines: normalizedMedicines,
+      frequency: cleanFrequency,
+      pdfData,
+    };
 
-      return res.status(200).json({
-        success: true,
-        message:
-          "Prescription saved and queued for background email delivery successfully!",
-        data: {
-          prescriptionId: newPrescription._id,
-          jobId: job?.id ?? null,
-          createdAt: newPrescription.createdAt,
-        },
-      });
-    } catch (queueError) {
-      console.error("Prescription Queue Error -> Trying SMTP fallback:", queueError?.message || queueError);
-
-      try {
-        await withTimeout(
-          sendDirectFallbackEmail({
-            email: normalizedEmail,
-            name: patientName,
-            pdfData,
-          }),
-          12000,
-          "DIRECT_MAIL_FALLBACK"
+    // Fire-and-forget queue + fallback so HTTP request never hangs for 20s+
+    prescriptionQueue
+      .add("send-prescription-email", jobPayload, {
+        attempts: 2,
+        backoff: { type: "exponential", delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: { count: 200 },
+      })
+      .catch(async (queueError) => {
+        console.error(
+          "[Queue failed -> Direct fallback]:",
+          queueError?.message || queueError
         );
 
-        return res.status(200).json({
-          success: true,
-          message:
-            "Prescription saved and emailed directly (Redis fallback).",
-          data: {
-            prescriptionId: newPrescription._id,
-            queued: false,
-            fallback: true,
-            createdAt: newPrescription.createdAt,
-          },
-        });
-      } catch (mailError) {
-        console.error("Fallback Mail Error:", mailError);
-        return res.status(502).json({
-          success: false,
-          message:
-            "Prescription saved, but both Redis queue and direct email failed.",
-          data: { prescriptionId: newPrescription._id },
-          error: `${queueError.message} | ${mailError.message}`,
-        });
-      }
-    }
+        try {
+          await withTimeout(
+            sendDirectFallbackEmail({
+              email: normalizedEmail,
+              name: patientName,
+              pdfData,
+            }),
+            12000,
+            "DIRECT_MAIL_FALLBACK"
+          );
+          console.log("[Fallback mail sent]:", normalizedEmail);
+        } catch (mailError) {
+          console.error(
+            "[Fallback mail failed]:",
+            mailError?.message || mailError
+          );
+        }
+      });
+
+    return res.status(202).json({
+      success: true,
+      message: "Prescription saved. Email is being sent in the background.",
+      data: {
+        prescriptionId: newPrescription._id,
+        queued: true,
+        createdAt: newPrescription.createdAt,
+      },
+    });
   } catch (error) {
     console.error("Prescription Controller Error:", error);
     return res.status(500).json({
@@ -205,7 +187,6 @@ export const sendAndSavePrescription = async (req, res) => {
     });
   }
 };
-
 
 
 
